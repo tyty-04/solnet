@@ -1,0 +1,24 @@
+{
+  "name": "solnet",
+  "private": true,
+  "version": "0.0.0",
+  "description": "A simulation of chat across a colonized solar system, where every message travels at the speed of light.",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @solnet/web",
+    "dev:server": "npm run dev -w @solnet/server",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
