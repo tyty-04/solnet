@@ -120,15 +120,28 @@ Voyager 1 has one resident: the probe itself, which posts telemetry-style messag
 - **Ambient posts:** each resident schedules its next post at a random interval (from the seeded generator) in simulation time.
 - **Replies:** when a message becomes visible at a resident's location, the resident may reply. A resident named in the message always replies. The reply is sent from the resident's location after a reply delay (simulation seconds to minutes), and then travels at light speed like any other message.
 - **Delay awareness:** replies to messages from other locations can mention how long the message took to arrive, using the actual light time.
-- **Loop limits:** NPCs reply to other NPCs only up to a fixed chain depth, and each room has a cap on NPC replies per window of simulation time.
+- **Loop limits:** NPCs reply to other NPCs only up to a fixed chain depth (2), and each room has a cap on NPC replies per window of simulation time (6 per hour).
+- **One reply at a time:** a resident with a reply already pending in a room doesn't start another there.
+- **Player messages:** when a player message reaches a room's own location, one resident there always replies (preferably one who is awake) and the others sometimes join in.
+- **Day and night:** each resident has waking hours on their local clock, and each settlement has one night-shift resident so someone is always awake. Posts that would fall during sleep move to after waking; messages that arrive during sleep are answered after waking, sometimes with a "just woke up" line. Local clocks:
+  - Earth: each resident's own time zone (Goldstone, Houston, Lisbon).
+  - Mars: local mean solar time at Jezero crater, from Mars Coordinated Time; a sol is 24h 39m, so Mars schedules drift against Earth's.
+  - Moon, Europa, Titan: a 24-hour station clock on UTC (their solar days, 3.5 to 29.5 Earth days, are too long to live by).
+  - Voyager 1: always awake.
+- **Messages to contacts:** each resident has two or three contacts at other locations, with lines written for each. About a third of their unprompted posts (`directedChance`) go to a contact instead, posted in the contact's room and addressed to them. The contact replies, addressed back, and the sender answers once more (the chain-depth limit ends it). If a resident has nothing fresh to say to the chosen contact, they make an ordinary post instead.
+- **Addressing:** a message is *for* a resident if it is addressed to them (resident messages) or names them (player messages). Residents naming each other in passing, as in a covering note, doesn't count. A resident always answers each message that is for them, after waking if asleep.
+- **Covering for sleepers:** when a message is for a resident who is asleep, an awake resident at that location replies within minutes saying who is asleep, their local time and how long until they wake. Night-shift residents and every Earth resident have their own lines for this; others use shared ones. The sleeper answers the original sender after waking, never the covering note.
+- **Catching up:** residents answer player messages and messages addressed to them that arrived while they slept; other chatter between residents is answered only by residents who are awake.
 
 ### 4.3 Text generation (v1)
 
-Template-based. A line is chosen from the relevant pool and placeholders are filled in (`{sender}`, `{origin}`, `{delay}`, `{localTime}`). No network calls.
+Template-based. A line is chosen from the relevant pool (ambient, reply, question, greeting, "remote" for replies that comment on the delay, or "late" for replies after waking) and placeholders are filled in: `{sender}`, `{origin}`, `{here}`, `{delay}`, `{roundTrip}`, `{sunDistance}`, `{earthDelay}`, `{lag:<body>}` and `{localTime}`. A line is skipped if any version of it (whatever its placeholder values) appears among the room's recent messages or the resident's own recent posts; if all are recent, the one used longest ago is chosen. No network calls.
 
 ### 4.4 Response interface
 
-NPC text comes from a `ResponseSource` interface: given the resident, the trigger (ambient or reply), and the messages visible at the resident's location, it returns the text. v1 has `TemplateResponseSource`. An LLM-backed source can replace it later without changing the scheduler.
+NPC text comes from a `ResponseSource` interface: given the resident, the trigger (ambient; directed, with the contact; or reply, with the message being answered and anyone being covered for), the current time, recent texts and the universe's seeded random generator, it returns the text, or `null` for a directed trigger when there's nothing fresh to say. v1 has `TemplateResponseSource`.
+
+The interface is synchronous, which keeps the engine deterministic. An LLM-backed source (v2) will need an asynchronous step: request the text when the reply is scheduled and post it when both the reply time has come and the text is ready.
 
 ## 5. Physics
 
@@ -154,28 +167,28 @@ Expected ranges, used in tests:
 - [x] Monorepo layout with npm workspaces (`apps/*`, `packages/*`)
 - [x] TypeScript config, stub files, README, plan
 
-### M1: Simulation core (`packages/core`)
-- [ ] Body definitions and orbital elements (`bodies.ts`)
-- [ ] `position(body, t)` for planets, moons and Voyager 1 (`orbits.ts`)
-- [ ] `lightTime(a, b, t)` and `visibleAt` solver (`lightTime.ts`)
-- [ ] Simulation clock math, including pause and re-anchoring (`clock.ts`)
-- [ ] Vitest tests: Horizons spot checks and the ranges in §5
+### M1: Simulation core (`packages/core`) (done)
+- [x] Body definitions and orbital elements (`bodies.ts`)
+- [x] `position(body, t)` for planets, moons and Voyager 1 (`orbits.ts`)
+- [x] `lightTime(a, b, t)` and `visibleAt` solver (`lightTime.ts`)
+- [x] Simulation clock math, including pause and re-anchoring (`clock.ts`)
+- [x] Vitest tests: Horizons spot checks and the ranges in §5
 
 **Done when:** all core functions are implemented and tests pass.
 
-### M2: Engine and NPCs (`packages/engine`)
-- [ ] Create the package; move shared message types out of `core/protocol.ts`
-- [ ] Message store and per-location visibility queries
-- [ ] Event queue and `advanceTo(simTime)`
-- [ ] `send()` computing `visibleAt` for every body
-- [ ] Seeded random generator in universe state
-- [ ] Resident data for every location
-- [ ] NPC scheduler: ambient posts, replies, loop limits
-- [ ] `TemplateResponseSource`
-- [ ] `serialize()` / `load()`
-- [ ] Tests: delivery order across locations, NPC replies arrive after the round-trip light time, the same seed gives the same history, a single large `advanceTo` matches many small ones
+### M2: Engine and NPCs (`packages/engine`) (done)
+- [x] Create the package; move shared message types out of `core/protocol.ts`
+- [x] Message store and per-location visibility queries
+- [x] Event queue and `advanceTo(simTime)`
+- [x] `send()` computing `visibleAt` for every body
+- [x] Seeded random generator in universe state
+- [x] Resident data for every location
+- [x] NPC scheduler: ambient posts, replies, loop limits
+- [x] `TemplateResponseSource`
+- [x] `serialize()` / `load()`
+- [x] Tests: delivery order across locations, NPC replies arrive after the round-trip light time, the same seed gives the same history, a single large `advanceTo` matches many small ones
 
-**Done when:** a test script can run a universe for a simulated day and print a correct, repeatable transcript for each location.
+**Done when:** a test script can run a universe for a simulated day and print a correct, repeatable transcript for each location. (`npm run demo -w @solnet/engine`)
 
 ### M3: Chat UI (`apps/web`)
 - [ ] `Universe` interface and `LocalUniverse`
@@ -226,3 +239,6 @@ Expected ranges, used in tests:
 | Final project name | "Solnet" |
 | Can the player change their display name or reset into a new location without wiping the universe | No; changing either means resetting |
 | Do NPCs at one location talk to NPCs at other locations | Yes, up to the chain-depth limit in §4.2 |
+| Replies between contacts use the general reply pools, so they can be generic ("Ha, fair point.") | Acceptable for v1; pair-specific replies or LLM residents later |
+| Residents messaging the player (follow-ups from residents the player has talked to) | Later goal; not in v1 |
+| NPC volume at high time scales: ~60–80 posts per simulated day means dozens per real second at 86400× | Unchanged; rooms keep the newest 300 delivered messages. Revisit in M3 once it can be seen in the UI |

@@ -1,17 +1,18 @@
 # Solnet
 
-*Working name.* A multiplayer chat simulation of a colonized solar system: every location has a room, and every message travels at the speed of light. A message from Mars reaches Earth 3–22 minutes later depending on the day, and Voyager 1 nearly a day later.
+*Working name.* A single-player simulation of chat across a colonized solar system: every location has a room, and every message travels at the speed of light. A message from Mars reaches Earth 3–22 minutes later depending on the day, and Voyager 1 about a day later. Each location has simulated residents who post and reply under the same rules.
 
-> **Status:** scaffold only (milestone M0). Nothing works yet. See [docs/PLAN.md](docs/PLAN.md) for the design and roadmap.
+> **Status:** simulation core (M1) and engine with NPCs (M2) done; the web UI (M3) is next. See [docs/PLAN.md](docs/PLAN.md) for the design and roadmap.
 
 ## Layout
 
 ```
 apps/
-  web/      React + Vite client: rooms, chat, solar-system map
-  server/   Node + WebSocket server: sim clock, message store, delivery
+  web/      React + Vite client: rooms, chat, time controls, solar-system map
+  server/   Stub for online lobbies (v2); unused in v1
 packages/
-  core/     Shared simulation math (orbits, light time, clock) and protocol types
+  core/     Simulation math: orbits, light time, clock
+  engine/   The universe: messages, light-speed delivery, NPC residents
 docs/
   PLAN.md   Design and milestones
 ```
@@ -22,7 +23,7 @@ Requires Node 22.12+.
 
 ```sh
 npm install
-npm run dev:server   # once M2 lands
-npm run dev:web      # once M3 lands
-npm test             # once M1 lands
+npm test                         # all tests
+npm run demo -w @solnet/engine   # print a simulated day of chat
+npm run dev:web                  # once M3 lands
 ```

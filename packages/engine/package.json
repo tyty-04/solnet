@@ -1,0 +1,22 @@
+{
+  "name": "@solnet/engine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Solnet universe: messages, light-speed delivery, NPC residents.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "demo": "tsx scripts/demo.ts"
+  },
+  "dependencies": {
+    "@solnet/core": "*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "vitest": "^5.1.2"
+  }
+}

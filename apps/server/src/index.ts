@@ -1,13 +1,11 @@
 /**
- * Solnet server: entry point.
+ * Solnet server: stub for online lobbies (v2). Unused in v1, which runs
+ * entirely in the browser. See docs/PLAN.md §1.3 and §3.3.
  *
- * M2 plan (see docs/PLAN.md §5):
- * - Hold the authoritative ClockState and broadcast it on connect and on change.
- * - Accept `send` messages, compute `visibleAt` via @solnet/core, store in memory.
- * - Keep a min-heap of pending deliveries keyed by sim time; on each tick, push
- *   newly visible messages to clients stationed at each body.
+ * v2 plan: host a @solnet/engine Universe per lobby and expose it to clients
+ * over WebSocket through the same Universe interface the web app uses.
  */
 
 const PORT = Number(process.env.PORT ?? 8787);
 
-console.log(`[solnet] server scaffold. Nothing to run yet (would listen on :${PORT}).`);
+console.log(`[solnet] server stub for v2 online lobbies. Nothing to run yet (would listen on :${PORT}).`);
