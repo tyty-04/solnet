@@ -18,7 +18,7 @@ docs/
 
 ## Getting started
 
-Requires Node 22+.
+Requires Node 22.12+.
 
 ```sh
 npm install
