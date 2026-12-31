@@ -1,0 +1,22 @@
+# Netlify config for the Solnet web app (static site, no backend).
+# Netlify installs dependencies at the repo root (npm workspaces), then builds apps/web.
+
+[build]
+  command = "npm run build -w @solnet/web"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Vite fingerprints everything in /assets, so it can be cached forever.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
