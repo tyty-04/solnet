@@ -214,9 +214,9 @@ Expected ranges, used in tests:
 
 ### M5: Release
 - [x] Production build of `apps/web` as a static site
-- [ ] New Netlify site linked to the GitHub repo; deploys on push to `main`
+- [x] New Netlify site linked to the GitHub repo; deploys on push to `main`
 - [x] `netlify.toml`: build command `npm run build -w @solnet/web`, publish directory `apps/web/dist`
-- [ ] Custom domain `solnet.tylerseisner.com` (automatic if the domain uses Netlify DNS; otherwise CNAME `solnet` → `<site>.netlify.app`), HTTPS enabled
+- [x] Custom domain `solnet.tylerseisner.com` (automatic if the domain uses Netlify DNS; otherwise CNAME `solnet` → `<site>.netlify.app`), HTTPS enabled
 - [x] Update README with usage instructions and a screenshot
 
 **Done when:** the app runs at `https://solnet.tylerseisner.com` with no backend.
