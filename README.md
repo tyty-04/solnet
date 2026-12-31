@@ -2,7 +2,7 @@
 
 *Working name.* A single-player simulation of chat across a colonized solar system: every location has a room, and every message travels at the speed of light. A message from Mars reaches Earth 3–22 minutes later depending on the day, and Voyager 1 about a day later. Each location has simulated residents who post and reply under the same rules.
 
-> **Status:** simulation core (M1) and engine with NPCs (M2) done; the web UI (M3) is next. See [docs/PLAN.md](docs/PLAN.md) for the design and roadmap.
+> **Status:** simulation core (M1), engine with NPCs (M2) and chat UI (M3) done; the solar-system map (M4) is next. See [docs/PLAN.md](docs/PLAN.md) for the design and roadmap.
 
 ## Layout
 
@@ -23,7 +23,7 @@ Requires Node 22.12+.
 
 ```sh
 npm install
+npm run dev:web                  # play at http://localhost:5173
 npm test                         # all tests
 npm run demo -w @solnet/engine   # print a simulated day of chat
-npm run dev:web                  # once M3 lands
 ```

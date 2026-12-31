@@ -1,20 +1,46 @@
-import { BODIES, INHABITABLE_BODY_IDS } from '@solnet/core';
+import type { BodyId } from '@solnet/core';
+import { useState } from 'react';
+import { RoomList } from './components/RoomList';
+import { RoomView } from './components/RoomView';
+import { Setup } from './components/Setup';
+import { TopBar } from './components/TopBar';
+import { LocalUniverse } from './game/LocalUniverse';
+import { browserStorage, useGameLoop } from './game/hooks';
 
-/**
- * Placeholder shell.
- * M3: name + home-body picker, rooms, chat with in-transit countdowns.
- * M4: solar-system map with orbiting bodies and travelling message packets.
- */
+const store = browserStorage();
+
 export function App() {
+  const [game, setGame] = useState<LocalUniverse | null>(() => (store ? LocalUniverse.load(store) : null));
+
+  if (!game) {
+    return (
+      <Setup
+        onStart={(name, home) => setGame(LocalUniverse.create({ player: { name, home } }, Date.now, store))}
+      />
+    );
+  }
+
   return (
-    <main className="shell">
-      <h1>Solnet</h1>
-      <p>Chat across the solar system at the speed of light. Under construction.</p>
-      <ul>
-        {INHABITABLE_BODY_IDS.map((id) => (
-          <li key={id}>{BODIES[id].name}</li>
-        ))}
-      </ul>
-    </main>
+    <Game
+      game={game}
+      onReset={() => {
+        game.discard();
+        setGame(null);
+      }}
+    />
+  );
+}
+
+function Game({ game, onReset }: { game: LocalUniverse; onReset: () => void }) {
+  useGameLoop(game);
+  const [room, setRoom] = useState<BodyId>(game.player.home);
+
+  return (
+    <div className="app">
+      <TopBar game={game} onReset={onReset} />
+      <RoomList game={game} current={room} onSelect={setRoom} />
+      <RoomView key={room} game={game} room={room} />
+      {!store && <p className="no-save">Your browser isn't allowing storage, so this universe won't be saved.</p>}
+    </div>
   );
 }

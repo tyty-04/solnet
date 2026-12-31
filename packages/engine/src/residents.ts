@@ -82,7 +82,7 @@ export const SHARED_LINES: Required<Omit<LinePools, 'ambient' | 'contacts'>> = {
     '{sender}, your message took {delay} to reach {here}. This reply will take about as long to get back to {origin}.',
     'Just got this from {origin}, {delay} after you sent it.',
     'Funny reading this {delay} late, {sender}. Whatever happened next on {origin}, I missed it.',
-    "By the time you read this, {sender}, it'll be {roundTrip} since you asked.",
+    "By the time you read this, {sender}, it'll be {roundTrip} since you sent yours.",
   ],
   late: [
     'Sorry {sender}, I was asleep when this came in. Morning from {here}.',

@@ -15,10 +15,10 @@ Online multiplayer is planned for a later version (§1.3) and the architecture k
 | Player | Picks a display name and a home location at setup |
 | Rooms | One room per inhabitable location. The player can read and post in any room. A room shows only the messages that have reached the player's location |
 | Delay | Each message has a per-location `visibleAt` time. A message is shown at a location only once the simulation clock reaches that time |
-| In transit | Messages not yet visible at the player's location are shown as pending, with a countdown |
+| Delivery | The player's own messages to another location show a countdown to their arrival there, then the arrival time. Incoming messages are not shown in rooms until they arrive: the player can't know they were sent |
 | NPCs | 2–3 scripted residents per inhabitable location who post on their own and reply to messages once they arrive (§4) |
 | Time | Player-controlled simulation clock: pause, and preset time scales |
-| Map | 2D top-down view of the solar system with moving bodies and travelling message packets |
+| Map | 2D top-down view of the solar system with moving bodies and travelling message packets (the one place messages in flight are visible) |
 | Saving | Universe state saved in the browser's local storage; reset option |
 | Deploy | Static site at `solnet.tylerseisner.com` on a free host. No backend |
 
@@ -41,6 +41,7 @@ Online multiplayer is planned for a later version (§1.3) and the architecture k
 6. **Shared delayed documents:** each location keeps a local copy of a shared page that syncs with Earth on a delay, with conflict resolution (e.g. CRDTs) for concurrent edits.
 7. **More bodies:** Venus orbiters, Ceres, Enceladus, Ganymede, New Horizons.
 8. **Travel:** the player moves between locations, taking months of simulation time.
+9. **Start date:** choose when a new universe begins (orbit data is valid 1800–2050), with presets such as "Mars at its closest" (~3 light-minutes) and "Mars behind the Sun" (~22 light-minutes). New universes currently start at today's date.
 
 ## 2. Core model
 
@@ -88,7 +89,8 @@ apps/server       stub; unused until online lobbies (v2)
 - The clock is `{ epochSimTime, epochRealTime, scale }`, with `simNow = epochSimTime + (realNow − epochRealTime) × scale`.
 - Changing the scale or pausing re-anchors the epoch to the current `simNow`, so simulation time never goes backwards.
 - Time scale presets: paused, 1×, 60×, 600×, 3600×, 86400×.
-- A new universe starts at the current real date.
+- A new universe starts at the current real date, with one simulated day of history run beforehand so rooms already have conversations. That history is marked as read.
+- Simulation time stops while the game is closed or its tab is hidden, and resumes at the same speed.
 
 ### 3.2 Engine
 
@@ -190,14 +192,14 @@ Expected ranges, used in tests:
 
 **Done when:** a test script can run a universe for a simulated day and print a correct, repeatable transcript for each location. (`npm run demo -w @solnet/engine`)
 
-### M3: Chat UI (`apps/web`)
-- [ ] `Universe` interface and `LocalUniverse`
-- [ ] Setup screen: display name and home location
-- [ ] Room list and room view (as seen from the player's location)
-- [ ] In-transit messages with live countdowns
-- [ ] Sending messages
-- [ ] Time controls: pause and scale presets
-- [ ] Save to and load from local storage; reset
+### M3: Chat UI (`apps/web`) (done)
+- [x] `LocalUniverse` (`apps/web/src/game`): clock, engine, saving, unread counts; no React. A `RemoteUniverse` for online lobbies will match its public API
+- [x] Setup screen: display name and home location
+- [x] Room list (light delay from home, unread counts) and room view (as seen from the player's location, with residents' awake/asleep status and local time)
+- [x] Delivery status on the player's own messages: countdown to arrival at the room's location, then arrival time. Incoming messages stay hidden until they arrive
+- [x] Sending messages
+- [x] Time controls: pause and scale presets
+- [x] Save to and load from local storage; reset ("New universe")
 
 **Done when:** the player can post in another location's room and see an NPC reply arrive after the round-trip delay, at any time scale, and the state survives a page reload.
 
