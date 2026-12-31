@@ -187,6 +187,11 @@ export class LocalUniverse {
       .map((resident) => ({ resident, awake: isAwake(resident, this.frameTime) }));
   }
 
+  /** Messages that haven't yet reached every location, as of the last tick. For the map. */
+  inFlight(): ChatMessage[] {
+    return this.universe.inFlight(this.frameTime);
+  }
+
   getMessage(id: string): ChatMessage | undefined {
     return this.universe.getMessage(id);
   }

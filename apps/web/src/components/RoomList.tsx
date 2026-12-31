@@ -11,10 +11,14 @@ export function RoomList({
   game,
   current,
   onSelect,
+  map,
 }: {
   game: LocalUniverse;
-  current: BodyId;
+  /** The open room, or null when the map is open instead. */
+  current: BodyId | null;
   onSelect: (room: BodyId) => void;
+  /** A "Map" entry, on screens too narrow to show the map beside the chat. */
+  map?: { active: boolean; onSelect: () => void };
 }) {
   useGameVersion(game);
   const time = useSimTime(game, MINUTE);
@@ -22,6 +26,17 @@ export function RoomList({
 
   return (
     <nav className="rooms" aria-label="Rooms">
+      {map && (
+        <button
+          type="button"
+          className={map.active ? 'room map-entry active' : 'room map-entry'}
+          aria-current={map.active ? 'page' : undefined}
+          onClick={map.onSelect}
+        >
+          <span className="dot" />
+          <span className="room-name">Map</span>
+        </button>
+      )}
       {INHABITABLE_BODY_IDS.map((id) => {
         const unread = id === current ? 0 : game.unread(id);
         return (

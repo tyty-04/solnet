@@ -2,7 +2,7 @@
 
 *Working name.* A single-player simulation of chat across a colonized solar system: every location has a room, and every message travels at the speed of light. A message from Mars reaches Earth 3–22 minutes later depending on the day, and Voyager 1 about a day later. Each location has simulated residents who post and reply under the same rules.
 
-> **Status:** simulation core (M1), engine with NPCs (M2) and chat UI (M3) done; the solar-system map (M4) is next. See [docs/PLAN.md](docs/PLAN.md) for the design and roadmap.
+> **Status:** simulation core (M1), engine with NPCs (M2), chat UI (M3) and solar-system map (M4) done; release on Netlify (M5) is next. See [docs/PLAN.md](docs/PLAN.md) for the design and roadmap.
 
 ## Layout
 

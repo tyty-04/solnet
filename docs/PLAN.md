@@ -204,10 +204,11 @@ Expected ranges, used in tests:
 **Done when:** the player can post in another location's room and see an NPC reply arrive after the round-trip delay, at any time scale, and the state survives a page reload.
 
 ### M4: Map
-- [ ] Canvas-based 2D solar-system view
-- [ ] Bodies drawn at `position(body, simNow)`
-- [ ] Animated packets for in-flight messages
-- [ ] Current simulation date and time scale shown
+- [x] Canvas-based 2D solar-system view: beside the chat on wide screens, a "Map" entry in the room list on narrow ones; clicking a location opens its room
+- [x] Bodies drawn at `position(body, simNow)`, with distance from the Sun on a log scale, moons drawn apart from their planets and Voyager 1 pinned near the edge in its true direction
+- [x] Animated packets for in-flight messages, from where each was sent to its room's location; the player's own carry a countdown
+- [x] Current simulation date and time scale shown (top bar, beside the map); a dashed line shows the light delay to the selected room
+- [x] Labels placed so they don't overlap; secondary labels are left out when the map is crowded
 
 **Done when:** packets arrive on the map at the same moment the message appears in the destination room.
 

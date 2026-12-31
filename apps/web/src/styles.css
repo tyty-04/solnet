@@ -577,6 +577,58 @@ button:disabled {
   font-size: 13px;
 }
 
+/* ---------- Map ---------- */
+
+.app.with-map {
+  grid-template-columns: 240px minmax(0, 1fr) minmax(340px, 38%);
+  grid-template-areas:
+    'top top top'
+    'rooms room map';
+}
+
+.map {
+  grid-area: room;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  background: radial-gradient(circle at 50% 50%, #0d1424 0%, transparent 70%);
+}
+
+.with-map .map {
+  grid-area: map;
+  border-left: 1px solid var(--line);
+}
+
+.map-canvas {
+  position: relative;
+  min-height: 0;
+}
+
+.map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.map-caption {
+  margin: 0;
+  padding: 8px 16px 12px;
+  font-size: 12px;
+  color: var(--faint);
+  text-align: center;
+}
+
+.map-entry .dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px #ffd36b;
+}
+
+.map-entry.active {
+  background: var(--raised);
+}
+
 /* ---------- Narrow screens ---------- */
 
 @media (max-width: 760px) {
