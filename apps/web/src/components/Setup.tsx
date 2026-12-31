@@ -32,7 +32,11 @@ export function Setup({ onStart }: { onStart: (name: string, home: BodyId) => vo
             id="player-name"
             value={name}
             maxLength={MAX_NAME_LENGTH}
-            autoComplete="nickname"
+            // Not a login: keep the browser and password managers from offering autofill.
+            autoComplete="off"
+            data-bwignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
             autoFocus
             onChange={(e) => setName(e.target.value)}
           />
